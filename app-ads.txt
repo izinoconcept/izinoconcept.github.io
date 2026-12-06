@@ -1,3 +1,10 @@
+# app-ads.txt for izinoconcept.github.io  (serve at https://izinoconcept.github.io/app-ads.txt)
+
+# Google AdMob
+google.com, pub-4163326546433333, DIRECT, f08c47fec0942fa0
+
+# Start.io  (copied from your Start.io portal > App-ads.txt; re-copy the full list with the portal's
+# "Copy entries to clipboard" button, because the portal list may be longer than what was in the PDF)
 start.io, 142256129, DIRECT
 pubnative.net, 1007349, RESELLER, d641df8625486a7b
 pubmatic.com, 166063, RESELLER, 5d62403b186f2ace
