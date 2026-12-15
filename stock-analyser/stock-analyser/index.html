@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>AI Stock Trading Analyser | I.ZINO CONCEPT</title>
+  <meta name="description" content="5-confirmation stock signal tool with NGX + US support, charts and multi-ticker analysis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --olive: #5E533C;
+      --clay: #6D6268;
+      --ember: #C45E0A;
+      --paper: #F4EFE6;
+      --ink: #241F18;
+      --green: #1a7f37;
+      --red: #cf222e;
+      --amber: #9a6700;
+      --card: #ffffff;
+      --border: #e8e2d9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-top: 8px;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    header p {
+      color: var(--clay);
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+    .brand {
+      display: inline-block;
+      background: var(--olive);
+      color: var(--paper);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(36,31,24,0.06);
+    }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--clay);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input, select, button {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--olive);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .row > div { flex: 1; min-width: 140px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--ember);
+      color: #fff;
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: var(--olive);
+      color: var(--paper);
+      margin-top: 8px;
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: var(--clay);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .result-header {
+      text-align: center;
+      padding: 16px 10px 8px;
+    }
+    .signal {
+      display: inline-block;
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 8px 24px;
+      border-radius: 12px;
+      margin: 6px 0 8px;
+    }
+    .signal.BUY { background: #dafbe1; color: var(--green); }
+    .signal.HOLD { background: #fff8c5; color: var(--amber); }
+    .signal.SELL { background: #ffebe9; color: var(--red); }
+    .score {
+      font-size: 0.9rem;
+      color: var(--clay);
+    }
+    .checks { list-style: none; }
+    .checks li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .checks li:last-child { border-bottom: none; }
+    .check-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .check-icon.pass { background: #dafbe1; color: var(--green); }
+    .check-icon.fail { background: #ffebe9; color: var(--red); }
+    .check-body h3 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .check-body p {
+      font-size: 0.8rem;
+      color: var(--clay);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .meta-item {
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .meta-item span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--clay);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .meta-item strong {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .disclaimer {
+      font-size: 0.72rem;
+      color: var(--clay);
+      text-align: center;
+      margin-top: 20px;
+      padding: 0 8px 28px;
+      line-height: 1.45;
+    }
+    .loading {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--clay);
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--border);
+      border-top-color: var(--ember);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error {
+      background: #ffebe9;
+      color: var(--red);
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+    .api-toggle {
+      font-size: 0.78rem;
+      color: var(--olive);
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 6px;
+      display: inline-block;
+    }
+    #apiSection { display: none; }
+    #apiSection.show { display: block; }
+    .footer-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--clay);
+      margin-top: 6px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 220px;
+      margin-top: 12px;
+    }
+    .batch-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .batch-item h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .batch-signal {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .batch-signal.BUY { color: var(--green); }
+    .batch-signal.HOLD { color: var(--amber); }
+    .batch-signal.SELL { color: var(--red); }
+    .scoring-note {
+      font-size: 0.78rem;
+      color: var(--clay);
+      background: var(--paper);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">I.ZINO CONCEPT</div>
+      <h1>AI Stock Trading Analyser</h1>
+      <p>5 confirmations · US + NGX · Charts · Multi-ticker</p>
+    </header>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="market">Market</label>
+          <select id="market">
+            <option value="US">US (Twelve Data)</option>
+            <option value="NGX">NGX – Nigeria</option>
+          </select>
+        </div>
+        <div style="flex:2">
+          <label for="symbol">Ticker(s)</label>
+          <input type="text" id="symbol" placeholder="AAPL  or  GTCO, DANGCEM, ZENITHBANK" autocomplete="off" />
+        </div>
+      </div>
+      <div class="scoring-note">
+        Scoring: <strong>≥ 3 confirmations = BUY</strong> · 2 = HOLD · ≤ 1 = SELL
+      </div>
+      <button class="btn btn-primary" id="analyseBtn" onclick="runAnalysis()">
+        Analyse
+      </button>
+      <div class="hint">
+        Enter one or more tickers (comma or space separated). Free API key required.
+        <span class="api-toggle" onclick="toggleApi()">Show / hide API keys</span>
+      </div>
+      <div id="apiSection">
+        <label for="apiKey" style="margin-top:12px">Twelve Data API Key (US)</label>
+        <input type="password" id="apiKey" placeholder="twelvedata.com free key" />
+        <label for="ngxKey" style="margin-top:10px">NGN Market / Kobo API Key (NGX)</label>
+        <input type="password" id="ngxKey" placeholder="Optional – for full NGX history" />
+        <div class="hint">
+          US: free key at <a href="https://twelvedata.com" target="_blank" rel="noopener">twelvedata.com</a> (800 calls/day).<br>
+          NGX: free key at <a href="https://ngnmarket.com" target="_blank" rel="noopener">ngnmarket.com</a> or <a href="https://koboterminal.com/api" target="_blank" rel="noopener">koboterminal.com</a>. Free tiers have limited history depth – Hobby plan recommended for MA50.
+        </div>
+        <button class="btn btn-secondary" onclick="saveKeys()">Save Keys</button>
+      </div>
+    </div>
+
+    <div id="output"></div>
+
+    <p class="disclaimer">
+      Educational tool only. Not financial, investment or trading advice. Markets involve risk of loss.
+      Always do your own research. Data from third-party APIs may be delayed or incomplete.
+      Past performance is not indicative of future results.
+    </p>
+  </div>
+
+  <script>
+    const KEY_US = 'izino_td_key';
+    const KEY_NGX = 'izino_ngx_key';
+
+    function loadKeys() {
+      document.getElementById('apiKey').value = localStorage.getItem(KEY_US) || '';
+      document.getElementById('ngxKey').value = localStorage.getItem(KEY_NGX) || '';
+    }
+    function saveKeys() {
+      localStorage.setItem(KEY_US, document.getElementById('apiKey').value.trim());
+      localStorage.setItem(KEY_NGX, document.getElementById('ngxKey').value.trim());
+      alert('Keys saved in this browser only.');
+    }
+    function toggleApi() {
+      document.getElementById('apiSection').classList.toggle('show');
+    }
+    loadKeys();
+
+    // ---------- Indicators ----------
+    function sma(closes, period) {
+      const out = [];
+      for (let i = 0; i < closes.length; i++) {
+        if (i < period - 1) { out.push(null); continue; }
+        let sum = 0;
+        for (let j = i - period + 1; j <= i; j++) sum += closes[j];
+        out.push(sum / period);
+      }
+      return out;
+    }
+
+    function ema(series, period) {
+      const out = [];
+      const k = 2 / (period + 1);
+      let prev = null;
+      for (let i = 0; i < series.length; i++) {
+        if (series[i] == null || isNaN(series[i])) { out.push(null); continue; }
+        if (prev === null) {
+          // seed with SMA of first available window if possible
+          prev = series[i];
+          out.push(prev);
+        } else {
+          prev = series[i] * k + prev * (1 - k);
+          out.push(prev);
+        }
+      }
+      return out;
+    }
+
+    function rsi(closes, period = 14) {
+      const out = new Array(closes.length).fill(null);
+      if (closes.length < period + 1) return out;
+      let gains = 0, losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const ch = closes[i] - closes[i - 1];
+        if (ch > 0) gains += ch; else losses -= ch;
+      }
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+      out[period] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      for (let i = period + 1; i < closes.length; i++) {
+        const ch = closes[i] - closes[i - 1];
+        const gain = ch > 0 ? ch : 0;
+        const loss = ch < 0 ? -ch : 0;
+        avgGain = (avgGain * (period - 1) + gain) / period;
+        avgLoss = (avgLoss * (period - 1) + loss) / period;
+        out[i] = avgLoss === 0 ? 100 : 100 - (100 / (1 + avgGain / avgLoss));
+      }
+      return out;
+    }
+
+    function macd(closes, fast = 12, slow = 26, signalPeriod = 9) {
+      const emaFast = ema(closes, fast);
+      const emaSlow = ema(closes, slow);
+      const macdLine = closes.map((_, i) => {
+        if (emaFast[i] == null || emaSlow[i] == null) return null;
+        return emaFast[i] - emaSlow[i];
+      });
+      const signalLine = ema(macdLine.map(v => v == null ? NaN : v), signalPeriod);
+      // clean signal where macd was null
+      for (let i = 0; i < signalLine.length; i++) {
+        if (macdLine[i] == null) signalLine[i] = null;
+      }
+      const histogram = macdLine.map((v, i) => (v == null || signalLine[i] == null) ? null : v - signalLine[i]);
+      return { macdLine, signalLine, histogram };
+    }
+
+    // ---------- Decision (scoring ≥3 BUY) ----------
+    function evaluate(closes, volumes) {
+      const n = closes.length;
+      if (n < 55) throw new Error('Need at least ~55 trading days of history for reliable MA50.');
+
+      const ma20 = sma(closes, 20);
+      const ma50 = sma(closes, 50);
+      const rsiArr = rsi(closes, 14);
+      const { macdLine, signalLine, histogram } = macd(closes);
+
+      const i = n - 1;
+      const prev = n - 2;
+
+      const price = closes[i];
+      const ma20Now = ma20[i], ma50Now = ma50[i], ma20Prev = ma20[prev];
+      const rsiNow = rsiArr[i], rsiPrev = rsiArr[prev];
+      const macdNow = macdLine[i], signalNow = signalLine[i];
+      const histNow = histogram[i], histPrev = histogram[prev];
+
+      // 1. MA
+      const maBullish = price > ma50Now && (ma20Now > ma20Prev || ma20Now > ma50Now);
+      const maDetail = `Price ${price.toFixed(2)} · MA20 ${ma20Now?.toFixed(2)} · MA50 ${ma50Now?.toFixed(2)}`;
+
+      // 2. RSI
+      const rsiBullish = rsiNow > 50 && rsiNow > (rsiPrev ?? 0);
+      const rsiDetail = `RSI(14) = ${rsiNow?.toFixed(1)} (prev ${rsiPrev?.toFixed(1) ?? '—'})`;
+
+      // 3. MACD
+      const macdBullish = macdNow > signalNow && histNow > 0 && histNow >= (histPrev ?? -Infinity);
+      const macdDetail = `MACD ${macdNow?.toFixed(3)} · Signal ${signalNow?.toFixed(3)} · Hist ${histNow?.toFixed(3)}`;
+
+      // 4. Volume
+      let upVol = 0, upCnt = 0, downVol = 0, downCnt = 0;
+      for (let k = Math.max(1, n - 8); k < n; k++) {
+        const ch = closes[k] - closes[k - 1];
+        if (ch > 0) { upVol += volumes[k]; upCnt++; }
+        else if (ch < 0) { downVol += volumes[k]; downCnt++; }
+      }
+      const avgUp = upCnt ? upVol / upCnt : 0;
+      const avgDown = downCnt ? downVol / downCnt : 0;
+      const volBullish = avgUp > avgDown * 1.05;
+      const volDetail = `Avg up-vol ${(avgUp/1e6).toFixed(2)}M vs down ${(avgDown/1e6).toFixed(2)}M`;
+
+      // 5. Order-book proxy (net pressure last 5 days)
+      let pressure = 0;
+      for (let k = Math.max(1, n - 5); k < n; k++) {
+        pressure += Math.sign(closes[k] - closes[k - 1]) * volumes[k];
+      }
+      const bookBullish = pressure > 0;
+      const bookDetail = `5-day net pressure: ${pressure > 0 ? 'BUY-side' : 'SELL-side'}`;
+
+      const checks = [
+        { name: 'Moving Averages', pass: maBullish, detail: maDetail, rule: 'Price > MA50 + MA20 bullish' },
+        { name: 'RSI', pass: rsiBullish, detail: rsiDetail, rule: 'RSI > 50 and rising' },
+        { name: 'MACD', pass: macdBullish, detail: macdDetail, rule: 'Bullish / positive rising histogram' },
+        { name: 'Volume', pass: volBullish, detail: volDetail, rule: 'Stronger volume on up days' },
+        { name: 'Order-book proxy', pass: bookBullish, detail: bookDetail, rule: 'Net buying pressure dominant' }
+      ];
+
+      const score = checks.filter(c => c.pass).length;
+      let signal = 'HOLD';
+      if (score >= 3) signal = 'BUY';
+      else if (score <= 1) signal = 'SELL';
+
+      return {
+        checks, score, signal, price,
+        ma20Now, ma50Now, rsiNow,
+        closes, ma20, ma50
+      };
+    }
+
+    // ---------- Data fetchers ----------
+    async function fetchUS(symbol, apiKey) {
+      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=1day&outputsize=100&apikey=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status === 'error' || data.code) throw new Error(data.message || String(data.code));
+      if (!data.values?.length) throw new Error('No data for ' + symbol);
+      const values = data.values.reverse();
+      return {
+        closes: values.map(v => +v.close),
+        volumes: values.map(v => +v.volume || 0),
+        dates: values.map(v => v.datetime),
+        meta: data.meta || { symbol }
+      };
+    }
+
+    async function fetchNGX(symbol, apiKey) {
+      // Prefer NGN Market chart endpoint (requires key; free tier limited)
+      // Format: /v1/companies/{symbol}/chart?period=1y&format=ohlcv
+      if (!apiKey) {
+        throw new Error('NGX analysis needs an API key (ngnmarket.com free key or Hobby for enough history).');
+      }
+      // Try NGN Market style
+      const url = `https://api.ngnmarket.com/v1/companies/${encodeURIComponent(symbol)}/chart?period=1y&format=ohlcv`;
+      const res = await fetch(url, {
+        headers: { 'Authorization': `Bearer ${apiKey}` }
+      });
+      if (!res.ok) {
+        // Fallback message
+        const txt = await res.text();
+        throw new Error(`NGX fetch failed (${res.status}). Free tier may not include full history. Upgrade to Hobby or check key. ${txt.slice(0, 120)}`);
+      }
+      const data = await res.json();
+      // Expect data.data as array of [ts, o, h, l, c, v] or objects
+      let series = data.data || data.values || data;
+      if (!Array.isArray(series) || series.length < 30) {
+        throw new Error('Insufficient NGX history returned. Free plan often limited – try Hobby plan or another symbol.');
+      }
+      // Normalise
+      let closes, volumes, dates;
+      if (Array.isArray(series[0])) {
+        // [timestamp, open, high, low, close, volume]
+        series = series.sort((a, b) => a[0] - b[0]);
+        closes = series.map(r => +r[4]);
+        volumes = series.map(r => +r[5] || 0);
+        dates = series.map(r => new Date(r[0]).toISOString().slice(0, 10));
+      } else {
+        series = series.sort((a, b) => new Date(a.date || a.timestamp) - new Date(b.date || b.timestamp));
+        closes = series.map(r => +(r.close || r.c));
+        volumes = series.map(r => +(r.volume || r.v || 0));
+        dates = series.map(r => (r.date || r.timestamp || '').toString().slice(0, 10));
+      }
+      return { closes, volumes, dates, meta: { symbol, exchange: 'NGX' } };
+    }
+
+    // ---------- Chart ----------
+    let chartInstance = null;
+    function renderChart(canvasId, result) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      if (chartInstance) chartInstance.destroy();
+
+      const labels = result.dates || result.closes.map((_, i) => i);
+      const priceData = result.closes;
+      const ma20Data = result.ma20;
+      const ma50Data = result.ma50;
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.slice(-60),
+          datasets: [
+            {
+              label: 'Close',
+              data: priceData.slice(-60),
+              borderColor: '#C45E0A',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.1
+            },
+            {
+              label: 'MA20',
+              data: ma20Data.slice(-60),
+              borderColor: '#5E533C',
+              borderWidth: 1.5,
+              pointRadius: 0,
+              borderDash: [4, 3]
+            },
+            {
+              label: 'MA50',
+              data: ma50Data.slice(-60),
+              borderColor: '#6D6268',
+              borderWidth: 1.5,
+              pointRadius: 0,
+              borderDash: [2, 2]
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          },
+          scales: {
+            x: { display: false },
+            y: {
+              ticks: { font: { size: 10 } },
+              grid: { color: '#f0ebe3' }
+            }
+          }
+        }
+      });
+    }
+
+    // ---------- Main ----------
+    async function analyseOne(symbol, market, usKey, ngxKey) {
+      let data;
+      if (market === 'NGX') {
+        data = await fetchNGX(symbol, ngxKey);
+      } else {
+        data = await fetchUS(symbol, usKey);
+      }
+      const result = evaluate(data.closes, data.volumes);
+      result.dates = data.dates;
+      result.meta = data.meta;
+      result.symbol = symbol;
+      return result;
+    }
+
+    function renderSingle(result) {
+      const id = 'chart-' + Math.random().toString(36).slice(2, 8);
+      let html = `
+        <div class="card">
+          <div class="result-header">
+            <div style="font-size:0.82rem;color:var(--clay)">${result.meta?.symbol || result.symbol} · Daily · ${result.meta?.exchange || 'US'}</div>
+            <div class="signal ${result.signal}">${result.signal}</div>
+            <div class="score">${result.score} / 5 confirmations</div>
+          </div>
+          <div class="meta">
+            <div class="meta-item"><span>Last Close</span><strong>${result.price.toFixed(2)}</strong></div>
+            <div class="meta-item"><span>RSI (14)</span><strong>${result.rsiNow?.toFixed(1)}</strong></div>
+            <div class="meta-item"><span>MA20</span><strong>${result.ma20Now?.toFixed(2)}</strong></div>
+            <div class="meta-item"><span>MA50</span><strong>${result.ma50Now?.toFixed(2)}</strong></div>
+          </div>
+          <div class="chart-wrap"><canvas id="${id}"></canvas></div>
+        </div>
+        <div class="card">
+          <ul class="checks">
+      `;
+      result.checks.forEach(c => {
+        html += `
+          <li>
+            <div class="check-icon ${c.pass ? 'pass' : 'fail'}">${c.pass ? '✓' : '✗'}</div>
+            <div class="check-body">
+              <h3>${c.name}</h3>
+              <p>${c.rule}</p>
+              <p style="margin-top:3px;color:var(--ink)">${c.detail}</p>
+            </div>
+          </li>`;
+      });
+      html += `</ul></div>
+        <p class="footer-note">Data via ${result.meta?.exchange === 'NGX' ? 'NGN Market / Kobo' : 'Twelve Data'} · Client-side indicators · Not financial advice</p>
+      `;
+      document.getElementById('output').innerHTML = html;
+      setTimeout(() => renderChart(id, result), 50);
+    }
+
+    function renderBatch(results) {
+      let html = '<div class="card"><h3 style="margin-bottom:12px;font-size:1.05rem">Batch Results</h3>';
+      results.forEach(r => {
+        if (r.error) {
+          html += `<div class="batch-item"><h3>${r.symbol}</h3><div class="error" style="margin:0">${r.error}</div></div>`;
+        } else {
+          html += `
+            <div class="batch-item">
+              <h3>${r.symbol} <span class="batch-signal ${r.signal}">${r.signal}</span></h3>
+              <div style="font-size:0.82rem;color:var(--clay)">${r.score}/5 · Close ${r.price.toFixed(2)} · RSI ${r.rsiNow?.toFixed(1)}</div>
+            </div>`;
+        }
+      });
+      html += '</div><p class="footer-note">Click a single ticker for full breakdown + chart</p>';
+      document.getElementById('output').innerHTML = html;
+    }
+
+    async function runAnalysis() {
+      const market = document.getElementById('market').value;
+      const raw = document.getElementById('symbol').value.trim().toUpperCase();
+      const usKey = document.getElementById('apiKey').value.trim() || localStorage.getItem(KEY_US) || '';
+      const ngxKey = document.getElementById('ngxKey').value.trim() || localStorage.getItem(KEY_NGX) || '';
+      const out = document.getElementById('output');
+      const btn = document.getElementById('analyseBtn');
+
+      if (!raw) {
+        out.innerHTML = '<div class="error">Enter at least one ticker.</div>';
+        return;
+      }
+
+      const symbols = raw.split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
+      if (symbols.length === 0) return;
+
+      if (market === 'US' && !usKey) {
+        out.innerHTML = '<div class="error">US analysis needs a free Twelve Data API key. Click “Show / hide API keys”.</div>';
+        document.getElementById('apiSection').classList.add('show');
+        return;
+      }
+      if (market === 'NGX' && !ngxKey) {
+        out.innerHTML = '<div class="error">NGX analysis needs an API key (ngnmarket.com or koboterminal.com). Free tier history may be short.</div>';
+        document.getElementById('apiSection').classList.add('show');
+        return;
+      }
+
+      btn.disabled = true;
+      out.innerHTML = `<div class="loading"><div class="spinner"></div>Analysing ${symbols.length} symbol(s)…</div>`;
+
+      try {
+        if (symbols.length === 1) {
+          const result = await analyseOne(symbols[0], market, usKey, ngxKey);
+          renderSingle(result);
+        } else {
+          const results = [];
+          for (const sym of symbols) {
+            try {
+              const r = await analyseOne(sym, market, usKey, ngxKey);
+              results.push(r);
+              // small delay to respect rate limits
+              await new Promise(r => setTimeout(r, 400));
+            } catch (e) {
+              results.push({ symbol: sym, error: e.message });
+            }
+          }
+          renderBatch(results);
+        }
+      } catch (err) {
+        out.innerHTML = `<div class="error">${err.message || 'Request failed. Check key, symbol or rate limit.'}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('symbol').addEventListener('keydown', e => {
+      if (e.key === 'Enter') runAnalysis();
+    });
+  </script>
+</body>
+</html>
