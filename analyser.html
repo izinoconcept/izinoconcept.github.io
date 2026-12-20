@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<meta name="description" content="Free browser-based five-factor stock analyser for NGX and US shares. Import daily prices and manually verify order-book and trade data.">
+<title>I.ZINO CONCEPT Five-Factor Stock Analyser</title>
+<link href="assets/css/bootstrap.min.css" rel="stylesheet"><link href="assets/css/hallooou.css" rel="stylesheet"><link href="assets/css/font-awesome.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Raleway:100,600|Open+Sans:300,400,600" rel="stylesheet"><link rel="icon" href="favicon.ico">
+<style>
+        /* Clean overrides for a professional multi-page look */
+        body { font-family: 'Open Sans', sans-serif; color: #333; }
+        .navbar-custom { background: rgba(17,24,39,0.95); }
+        .navbar-brand img { max-height: 40px; }
+        .main-nav .overlay-menu a { color: #fff; }
+        .hero-section {
+            background: linear-gradient(rgba(17,24,39,0.75), rgba(17,24,39,0.75)), url('assets/images/cover-one.jpg') center/cover no-repeat;
+            min-height: 85vh; display: flex; align-items: center; color: #fff; text-align: center;
+        }
+        .hero-section h1 { font-family: 'Raleway', sans-serif; font-weight: 600; font-size: 2.8rem; margin-bottom: 20px; }
+        .hero-section p.lead { font-size: 1.25rem; max-width: 700px; margin: 0 auto 30px; }
+        .btn-primary-custom {
+            background: #0d6efd; border: none; padding: 12px 28px; font-weight: 600; border-radius: 4px;
+        }
+        .btn-primary-custom:hover { background: #0b5ed7; color: #fff; }
+        .section-title { font-family: 'Raleway', sans-serif; font-weight: 600; margin-bottom: 10px; }
+        .section-subtitle { color: #6c757d; margin-bottom: 40px; }
+        .service-card {
+            background: #fff; border: 1px solid #e9ecef; border-radius: 8px; padding: 30px 20px;
+            height: 100%; transition: box-shadow .2s;
+        }
+        .service-card:hover { box-shadow: 0 8px 25px rgba(0,0,0,.08); }
+        .service-card i { font-size: 2.2rem; color: #0d6efd; margin-bottom: 15px; }
+        .cta-band {
+            background: #111827; color: #fff; padding: 60px 0; text-align: center;
+        }
+        .footer { background: #0f172a; color: #cbd5e1; padding: 50px 0 20px; }
+        .footer a { color: #94a3b8; }
+        .footer a:hover { color: #fff; }
+        .footer h5 { color: #fff; margin-bottom: 20px; }
+        .page-header-sm {
+            background: #111827; color: #fff; padding: 80px 0 40px; margin-bottom: 0;
+        }
+
+        /* readable links inside page content (template default is white) */
+        .article-body a, .side-box a, .article-card a, .legal-body a, .service-card a,
+        .contact-info-box a, #editorial a, .related-guides a, .author-box a { color: #0d6efd; }
+        .article-body a:hover, .side-box a:hover, .article-card a:hover, .legal-body a:hover, .service-card a:hover,
+        .contact-info-box a:hover, #editorial a:hover, .related-guides a:hover, .author-box a:hover { text-decoration: underline; color: #0b5ed7; }
+        .article-body a.btn, .side-box a.btn { color: #fff; text-decoration: none; }
+
+        /* nav search */
+        .nav-search { margin: 8px 0 8px 12px; padding: 0; border: 0; box-shadow: none; }
+        .nav-search .input-group { display: table; margin: 0; } .nav-search input { width: 130px; height: 34px; border-radius: 4px 0 0 4px; }
+        .nav-search .btn { height: 34px; padding: 0 12px; line-height: 32px; border: 0; border-radius: 0 4px 4px 0; vertical-align: top; background: #fe524c; color: #fff; } .nav-search .btn i { color: #fff; font-size: 14px; }
+        mark { background: #fff3cd; padding: 0 2px; }
+        @media (max-width: 767px) { .nav-search { margin: 10px 15px; } .nav-search input { width: 100%; } }
+    </style>
+<style>
+.an{padding:30px 0 60px}.an h3{font-family:Raleway,sans-serif;font-weight:600;margin-top:0}
+.box{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:20px}
+.box textarea,.box input[type=text]{width:100%;font-family:monospace;font-size:13px;border:1px solid #cbd5e1;border-radius:4px;padding:8px;margin-top:10px}
+.opts label{display:inline-block;margin:0 16px 8px 0;font-weight:400;font-size:14px}.opts input[type=text]{width:120px;margin:0}
+.st{font-size:13px;color:#475569}.tk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.tk input,.tk select{padding:8px;border:1px solid #cbd5e1;border-radius:4px}
+.chip{display:inline-block;margin:3px;padding:3px 10px;border-radius:14px;background:#eef2ff;color:#1d4ed8!important;font-size:12px}
+.vd{display:inline-block;padding:2px 14px;border-radius:4px;color:#fff;font-size:20px;vertical-align:middle}.vd-BUY{background:#15803d}.vd-SELL{background:#b91c1c}.vd-HOLD{background:#b45309}
+.cf{list-style:none;padding:0}.cf li{padding:8px 12px;border-left:4px solid #cbd5e1;margin-bottom:6px;background:#f8fafc}.c-pass{border-color:#15803d!important}.c-fail{border-color:#b91c1c!important}
+.mcs{display:flex;flex-wrap:wrap;gap:12px}.mc{flex:1 1 220px;background:#f1f5f9;border-radius:6px;padding:12px;margin-bottom:12px}.mc h4{margin:0 0 6px;font-size:15px}.mc.g{background:#dcfce7}.mc.r{background:#fee2e2}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:left}.tb .vd{font-size:13px;padding:1px 8px}
+.note{font-size:13px;color:#475569}.warn{color:#b91c1c}.an a{color:#0d6efd}#go{font-size:18px;padding:12px 30px}.scoreline{font-size:18px;font-weight:600}.c-na{border-color:#94a3b8!important}.data-warning{background:#fff7ed;border-left:4px solid #c2410c;padding:10px;margin:12px 0}.tb{display:block;overflow-x:auto}
+</style>
+</head>
+<body id="page-top">
+<!-- Navigation -->
+    <nav class="navbar navbar-custom navbar-fixed-top" role="navigation">
+        <div class="container">
+            <div class="navbar-header pull-left">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-main-collapse">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <a class="navbar-brand" href="index.html">
+                    <img src="assets/images/logo.png" alt="i.zino concept" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                    <span style="display:none; color:#fff; font-weight:600;">i.zino concept</span>
+                </a>
+            </div>
+            <div class="collapse navbar-collapse navbar-main-collapse pull-right">
+                <ul class="nav navbar-nav">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="projects.html">Projects</a></li>
+                    <li><a href="blog.html">Resources</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <form class="navbar-form navbar-right nav-search" role="search" action="search.html" method="get">
+                    <div class="input-group"><input type="search" name="q" class="form-control" placeholder="Search" aria-label="Search this site"><span class="input-group-btn"><button class="btn btn-default" type="submit" aria-label="Search"><i class="fa fa-search"></i></button></span></div>
+                </form>
+            </div>
+        </div>
+    </nav>
+<section class="page-header-sm"><div class="container"><h1 style="font-family:Raleway,sans-serif;font-weight:600">Five-Factor Stock Analyser</h1><p>NGX &amp; US shares &middot; evidence-based BUY / HOLD / SELL checks</p></div></section>
+<section class="an"><div class="container">
+<p class="note"><b>Free, browser-only tool:</b> no Cloudflare, Kobo Worker, OpenAI, API key or paid data feed. Your selected files are processed on this device. OCR libraries load from free public CDNs and require internet. <b>Prices are not live.</b> Import verified daily history and manually confirm broker order-book totals. This is a decision aid, not financial advice.</p>
+<div class="box"><h3>0. Stock and price history</h3>
+<div class="tk"><input id="tk" placeholder="Ticker e.g. DANGCEM or AAPL"><select id="mk"><option value="NG">Nigeria (NGX)</option><option value="US">United States</option></select></div>
+<div>Quick pick: <span id="chips"></span></div>
+<p class="note" style="margin-top:10px">Paste or upload daily price history (CSV from investing.com works: Date, Price, Vol.). Use at least 60 dated daily sessions (preferably 100+) in oldest-to-newest order. The CSV should include Date, Price/Close and Vol. The analyser does not fetch live prices.</p>
+<input type="file" id="pxf" accept=".csv,.txt"><textarea id="px" rows="6" placeholder="Date,Price,Vol.&#10;12/16/2026,12.50,1.2M&#10;..."></textarea>
+<label class="opts" style="margin-top:8px;font-weight:400">Video frames to read per recording: <input type="text" id="frames" value="8" style="width:60px;display:inline"></label><p class="note">Use adjusted/official closing prices consistently. Check ticker, exchange, currency, date range and volume units before analysing. Do not mix NGX and US histories. BUY/SELL is withheld if the latest dated session is over 7 calendar days old.</p></div>
+<div id="secs"></div>
+<p><button class="btn btn-primary-custom" id="go">Analyse</button></p>
+<div class="box" id="res"><p class="note">Results appear here: pending buy/sell quantities, actual executed volume, buyer-initiated and seller-initiated volume, the five confirmations and the BUY / HOLD / SELL call.</p></div>
+<div class="box"><h3>My analysed shares (saved on this device)</h3>
+<p class="note">This is a personal analysis log, not a live scanner or a list of stocks recommended to buy today. Each entry uses the data you supplied and its analysis date.</p>
+<select id="flt" style="padding:6px;margin-bottom:10px"><option value="ALL">NG and US</option><option value="NG">Nigeria only</option><option value="US">US only</option></select>
+<div id="buys"></div><h4>Other analysed shares</h4><div id="others"></div></div>
+</div></section>
+<footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4" style="margin-bottom:30px;">
+                    <h5>i.zino concept</h5>
+                    <p>Customer service operations, medical &amp; business retainership introductions, consultancy and general contracts.</p>
+                    <p>Warri, Delta State, Nigeria</p>
+                </div>
+                <div class="col-md-2" style="margin-bottom:30px;">
+                    <h5>Pages</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="services.html">Services</a></li>
+                        <li><a href="projects.html">Projects</a></li>
+                        <li><a href="blog.html">Resources</a></li>
+                        <li><a href="faq.html">FAQ</a></li>
+                        <li><a href="glossary.html">Glossary</a></li>
+                        <li><a href="search.html">Search</a></li>
+                        <li><a href="reviews.html">Reviews</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3" style="margin-bottom:30px;">
+                    <h5>Legal</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">Terms &amp; Conditions</a></li>
+                        <li><a href="cookies.html">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3" style="margin-bottom:30px;">
+                    <h5>Contact</h5>
+                    <p><a href="mailto:i.zinoconcept@gmail.com">i.zinoconcept@gmail.com</a></p>
+                    <p><a href="tel:+2348064373872">+234 806 437 3872</a><br><a href="tel:+2348020576051">+234 802 057 6051</a><br><a href="tel:+2348111345495">+234 811 134 5495</a> (<a href="https://wa.me/2348111345495" target="_blank" rel="noopener">WhatsApp Business</a>)</p>
+                    <p><a href="contact.html">Send a message</a></p>
+                    <p>Follow us on <a href="https://www.facebook.com/izinoconcept" target="_blank" rel="noopener">Facebook</a> &amp; <a href="https://www.youtube.com/izinoconcept" target="_blank" rel="noopener">YouTube</a></p>
+                </div>
+            </div>
+            <hr style="border-color:#334155;">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p style="margin:0; font-size:13px;">&copy; <span id="year"></span> i.zino concept. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+<script src="assets/js/jquery.min.js"></script><script src="assets/js/bootstrap.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script src="assets/js/analyser.js"></script>
+</body></html>
