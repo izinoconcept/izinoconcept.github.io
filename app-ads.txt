@@ -95,7 +95,7 @@ adform.com, 3386, RESELLER, 9f5210a2f0999e32
 richaudience.com, h44H1yPBlk, RESELLER
 rubiconproject.com, 13510, RESELLER
 appnexus.com, 8233, RESELLER
-adform.com, 1942, RESELLER
+video.unrulymedia.com, 592728597, RESELLER
 lijit.com, 583722, RESELLER, fafdf38b16bf6b2b
 rubiconproject.com, 27963, RESELLER, 0bfd66d529a55807
 adorphic.com, 4054, RESELLER
@@ -150,3 +150,7 @@ videoheroes.tv, 212439, RESELLER, 064bc410192443d8
 flower-ads.com, fw0225, RESELLER
 xandr.com, 18033, RESELLER, f5ab79cb980f11d1
 triplelift.com, 14697, RESELLER, 6c33edb13117fd86
+dauup.com, 34249, RESELLER, 4daba13e2b0dfd92
+anyclip.com, 001Te00000mIqe3IAC, RESELLER
+triplelift.com, 424, RESELLER, 6c33edb13117fd86
+plusoneads.com, startio, RESELLER
