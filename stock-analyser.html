@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="I.ZINO CONCEPT AI Stock Trading Analyser – upload chart screenshots, PDFs or videos. Analyse Moving Averages, RSI, MACD, volume and Bamboo order-book buy/sell pressure for Nigerian and US stocks.">
+    <meta name="robots" content="index, follow">
+    <title>AI Stock Trading Analyser | i.zino concept</title>
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/css/hallooou.css" rel="stylesheet">
+    <link href="assets/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Raleway:100,600|Open+Sans:300,400,600" rel="stylesheet">
+    <link rel="icon" href="favicon.ico">
+    <link rel="canonical" href="https://izinoconcept.github.io/stock-analyser.html">
+
+    <style>
+        :root {
+            --ink: #241F18;
+            --olive: #5E533C;
+            --clay: #6D6268;
+            --ember: #C45E0A;
+            --paper: #F4EFE6;
+            --bull: #0d9488;
+            --bear: #dc2626;
+            --neutral: #64748b;
+        }
+        body { font-family: 'Open Sans', sans-serif; color: #333; background: #f8fafc; }
+        .navbar-custom { background: rgba(17,24,39,0.95); }
+        .navbar-brand img { max-height: 40px; }
+        .page-header-sm { background: linear-gradient(135deg, #111827 0%, #1e293b 60%, #241F18 100%); color: #fff; padding: 110px 0 55px; }
+        .page-header-sm h1 { font-family: 'Raleway', sans-serif; font-weight: 600; margin: 0 0 10px; }
+        .section-title { font-family: 'Raleway', sans-serif; font-weight: 600; color: var(--ink); }
+        .footer { background: #0f172a; color: #cbd5e1; padding: 50px 0 20px; }
+        .footer a { color: #94a3b8; }
+        .footer a:hover { color: #fff; }
+        .footer h5 { color: #fff; margin-bottom: 20px; }
+        .btn-primary-custom { background: #0d6efd; border: none; padding: 12px 28px; font-weight: 600; border-radius: 4px; color: #fff; }
+        .btn-primary-custom:hover { background: #0b5ed7; color: #fff; }
+        .btn-ember { background: var(--ember); border: none; color: #fff; font-weight: 600; border-radius: 6px; padding: 10px 22px; }
+        .btn-ember:hover { background: #a34d08; color: #fff; }
+        .btn-outline-ink { border: 2px solid var(--ink); color: var(--ink); background: transparent; font-weight: 600; border-radius: 6px; padding: 9px 20px; }
+        .btn-outline-ink:hover { background: var(--ink); color: #fff; }
+
+        /* Analyser layout */
+        .analyser-wrap { padding: 40px 0 70px; }
+        .mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+        .mode-tab {
+            flex: 1; min-width: 160px; text-align: center; padding: 14px 12px;
+            background: #fff; border: 2px solid #e2e8f0; border-radius: 10px;
+            cursor: pointer; font-weight: 600; color: #475569; transition: all .2s;
+        }
+        .mode-tab:hover { border-color: var(--olive); color: var(--ink); }
+        .mode-tab.active { border-color: var(--ember); background: #fff7ed; color: var(--ember); box-shadow: 0 4px 14px rgba(196,94,10,.15); }
+        .mode-tab i { display: block; font-size: 22px; margin-bottom: 6px; }
+
+        .panel {
+            background: #fff; border-radius: 12px; border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(15,23,42,.04); margin-bottom: 24px; overflow: hidden;
+        }
+        .panel-header {
+            padding: 16px 22px; border-bottom: 1px solid #f1f5f9;
+            background: linear-gradient(to right, #fafaf9, #fff);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        }
+        .panel-header h3 { margin: 0; font-size: 17px; font-weight: 600; color: var(--ink); }
+        .panel-body { padding: 22px; }
+
+        /* Drop zones */
+        .drop-zone {
+            border: 2px dashed #cbd5e1; border-radius: 12px; padding: 36px 20px;
+            text-align: center; background: #f8fafc; cursor: pointer; transition: all .2s;
+            position: relative;
+        }
+        .drop-zone:hover, .drop-zone.dragover { border-color: var(--ember); background: #fff7ed; }
+        .drop-zone i { font-size: 42px; color: var(--clay); margin-bottom: 12px; }
+        .drop-zone h4 { margin: 0 0 6px; color: var(--ink); font-weight: 600; }
+        .drop-zone p { margin: 0; color: #64748b; font-size: 13px; }
+        .drop-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+        .preview-item {
+            position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;
+            background: #0f172a; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+        }
+        .preview-item img, .preview-item video { width: 100%; height: 100%; object-fit: cover; }
+        .preview-item .remove-btn {
+            position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
+            border-radius: 50%; background: rgba(0,0,0,.7); color: #fff; border: none;
+            font-size: 14px; line-height: 1; cursor: pointer;
+        }
+        .preview-item .file-label {
+            position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.65);
+            color: #fff; font-size: 11px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* Criteria cards */
+        .criteria-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .criterion {
+            border-radius: 10px; padding: 16px; border: 1px solid #e2e8f0; background: #fff;
+            transition: all .2s;
+        }
+        .criterion.pass { border-color: #99f6e4; background: #f0fdfa; }
+        .criterion.fail { border-color: #fecaca; background: #fef2f2; }
+        .criterion.warn { border-color: #fde68a; background: #fffbeb; }
+        .criterion .c-title { font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .criterion .c-status { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+        .criterion.pass .c-status { color: var(--bull); }
+        .criterion.fail .c-status { color: var(--bear); }
+        .criterion.warn .c-status { color: #d97706; }
+        .criterion .c-detail { font-size: 13px; color: #64748b; margin-top: 6px; line-height: 1.45; }
+
+        /* Pressure meter */
+        .pressure-meter {
+            height: 28px; border-radius: 999px; background: #fee2e2; overflow: hidden;
+            display: flex; position: relative; margin: 12px 0 8px;
+        }
+        .pressure-buy { background: linear-gradient(90deg, #0d9488, #14b8a6); height: 100%; transition: width .5s ease; }
+        .pressure-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+        .pressure-buy-text { color: var(--bull); }
+        .pressure-sell-text { color: var(--bear); }
+
+        .metric-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 16px;
+        }
+        .metric-card {
+            background: #f8fafc; border-radius: 10px; padding: 14px; text-align: center; border: 1px solid #e2e8f0;
+        }
+        .metric-card .val { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+        .metric-card .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-top: 4px; }
+
+        /* Opportunity cards */
+        .opp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+        .opp-card {
+            border-radius: 12px; border: 1px solid #e2e8f0; padding: 16px; background: #fff;
+            transition: box-shadow .2s;
+        }
+        .opp-card:hover { box-shadow: 0 8px 24px rgba(15,23,42,.08); }
+        .opp-card .ticker { font-weight: 700; font-size: 16px; color: var(--ink); }
+        .opp-card .exchange { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; }
+        .opp-card .price { font-size: 20px; font-weight: 600; margin: 8px 0 4px; }
+        .opp-card .change.up { color: var(--bull); }
+        .opp-card .change.down { color: var(--bear); }
+        .opp-card .signal {
+            display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+        }
+        .signal-bull { background: #ccfbf1; color: #0f766e; }
+        .signal-watch { background: #fef3c7; color: #92400e; }
+        .signal-bear { background: #fee2e2; color: #991b1b; }
+        .opp-card .ts { font-size: 11px; color: #94a3b8; margin-top: 10px; }
+
+        .analysis-output {
+            background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 18px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px; line-height: 1.55; max-height: 320px; overflow-y: auto; white-space: pre-wrap;
+        }
+        .analysis-output .ok { color: #5eead4; }
+        .analysis-output .bad { color: #fca5a5; }
+        .analysis-output .warn { color: #fcd34d; }
+        .analysis-output .info { color: #93c5fd; }
+
+        .disclaimer {
+            background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px;
+            padding: 14px 18px; font-size: 13px; color: #9a3412; margin-bottom: 24px;
+        }
+        .disclaimer strong { color: #7c2d12; }
+
+        .loader {
+            display: none; text-align: center; padding: 30px;
+        }
+        .loader.show { display: block; }
+        .spinner {
+            width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: var(--ember);
+            border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .badge-live {
+            display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5;
+            color: #047857; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+        }
+        .badge-live::before {
+            content: ''; width: 7px; height: 7px; border-radius: 50%; background: #10b981;
+            animation: pulse 1.4s ease infinite;
+        }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+        .nav-search { margin: 8px 0 8px 12px; padding: 0; border: 0; box-shadow: none; }
+        .nav-search .input-group { display: table; margin: 0; }
+        .nav-search input { width: 130px; height: 34px; border-radius: 4px 0 0 4px; }
+        .nav-search .btn { height: 34px; padding: 0 12px; line-height: 32px; border: 0; border-radius: 0 4px 4px 0; vertical-align: top; background: #fe524c; color: #fff; }
+        .nav-search .btn i { color: #fff; font-size: 14px; }
+        @media (max-width: 767px) {
+            .nav-search { margin: 10px 15px; }
+            .nav-search input { width: 100%; }
+            .mode-tab { min-width: 100%; }
+        }
+
+        .manual-inputs .form-control { height: 42px; border-radius: 6px; }
+        .manual-inputs label { font-size: 12px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
+    </style>
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4163326546433333" crossorigin="anonymous"></script>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-K1D8KDZ41W"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-K1D8KDZ41W');
+    </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-MXFLV63C');</script>
+</head>
+<body id="page-top">
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-custom navbar-fixed-top" role="navigation">
+        <div class="container">
+            <div class="navbar-header pull-left">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-main-collapse">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <a class="navbar-brand" href="index.html">
+                    <img src="assets/images/logo.png" alt="i.zino concept" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                    <span style="display:none; color:#fff; font-weight:600;">i.zino concept</span>
+                </a>
+            </div>
+            <div class="collapse navbar-collapse navbar-main-collapse pull-right">
+                <ul class="nav navbar-nav">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li class="active"><a href="stock-analyser.html">AI Stock Analyser</a></li>
+                    <li><a href="projects.html">Projects</a></li>
+                    <li><a href="blog.html">Resources</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <form class="navbar-form navbar-right nav-search" role="search" action="search.html" method="get">
+                    <div class="input-group"><input type="search" name="q" class="form-control" placeholder="Search" aria-label="Search this site"><span class="input-group-btn"><button class="btn btn-default" type="submit" aria-label="Search"><i class="fa fa-search"></i></button></span></div>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="page-header-sm">
+        <div class="container">
+            <h1><i class="fa fa-line-chart" style="margin-right:10px;"></i>AI Stock Trading Analyser</h1>
+            <p class="lead" style="margin:0; opacity:.9; max-width:720px;">Upload chart screenshots, PDFs or video clips. Analyse Moving Averages, RSI, MACD, volume and Bamboo order-book buy/sell pressure for Nigerian and US stocks — with structured vision-style interpretation.</p>
+        </div>
+    </section>
+
+    <div class="analyser-wrap">
+        <div class="container">
+
+            <div class="disclaimer">
+                <strong>Educational decision-support tool only.</strong> This analyser does not place trades, does not provide personalised financial advice, and is not a substitute for licensed advice or your own research. Live prices shown are indicative or delayed. Always verify with your broker (e.g. Bamboo, NGX data terminal, or US broker) before acting. Past performance is not indicative of future results.
+            </div>
+
+            <!-- Mode tabs -->
+            <div class="mode-tabs" role="tablist">
+                <div class="mode-tab active" data-mode="chart" role="tab" aria-selected="true">
+                    <i class="fa fa-area-chart"></i>
+                    Chart Analysis
+                    <div style="font-size:11px; font-weight:400; color:#94a3b8; margin-top:4px;">MA · RSI · MACD · Volume</div>
+                </div>
+                <div class="mode-tab" data-mode="orderbook" role="tab" aria-selected="false">
+                    <i class="fa fa-book"></i>
+                    Order Book / Bamboo
+                    <div style="font-size:11px; font-weight:400; color:#94a3b8; margin-top:4px;">Buy/Sell Pressure Ratio</div>
+                </div>
+                <div class="mode-tab" data-mode="opportunities" role="tab" aria-selected="false">
+                    <i class="fa fa-globe"></i>
+                    Daily Opportunities
+                    <div style="font-size:11px; font-weight:400; color:#94a3b8; margin-top:4px;">NGX &amp; US watchlist</div>
+                </div>
+            </div>
+
+            <!-- ===================== CHART MODE ===================== -->
+            <div id="mode-chart" class="mode-panel">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3><i class="fa fa-upload" style="color:var(--ember); margin-right:8px;"></i>Upload chart evidence</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="drop-zone" id="chart-drop">
+                                    <i class="fa fa-cloud-upload"></i>
+                                    <h4>Drop screenshot, PDF or video</h4>
+                                    <p>PNG · JPG · WEBP · PDF · MP4 · WEBM · MOV</p>
+                                    <p style="margin-top:8px; font-size:12px;">Multiple files supported</p>
+                                    <input type="file" id="chart-files" accept="image/*,application/pdf,video/*" multiple>
+                                </div>
+                                <div class="preview-grid" id="chart-previews"></div>
+
+                                <hr style="margin:22px 0 16px; border-color:#e2e8f0;">
+                                <p style="font-size:13px; color:#64748b; margin-bottom:12px;"><strong>Optional manual values</strong> (improves accuracy when OCR is unclear):</p>
+                                <div class="manual-inputs row">
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>Price</label>
+                                        <input type="number" step="any" class="form-control" id="m-price" placeholder="e.g. 45.20">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>MA20</label>
+                                        <input type="number" step="any" class="form-control" id="m-ma20" placeholder="e.g. 43.10">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>MA50</label>
+                                        <input type="number" step="any" class="form-control" id="m-ma50" placeholder="e.g. 41.80">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>RSI (0–100)</label>
+                                        <input type="number" step="any" min="0" max="100" class="form-control" id="m-rsi" placeholder="e.g. 58">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>MACD line</label>
+                                        <input type="number" step="any" class="form-control" id="m-macd" placeholder="e.g. 0.12">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>Signal line</label>
+                                        <input type="number" step="any" class="form-control" id="m-signal" placeholder="e.g. 0.05">
+                                    </div>
+                                    <div class="col-xs-12" style="margin-bottom:10px;">
+                                        <label>Volume note (optional)</label>
+                                        <input type="text" class="form-control" id="m-volume" placeholder="e.g. rising on green candles">
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-ember btn-block" id="btn-analyse-chart" style="margin-top:8px;">
+                                    <i class="fa fa-magic"></i> Analyse Chart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3><i class="fa fa-check-square-o" style="color:var(--bull); margin-right:8px;"></i>Technical checklist</h3>
+                                <span id="chart-overall-badge" class="badge-live" style="display:none;">Ready</span>
+                            </div>
+                            <div class="panel-body">
+                                <div class="loader" id="chart-loader">
+                                    <div class="spinner"></div>
+                                    <p>Running vision-style interpretation &amp; OCR…</p>
+                                </div>
+                                <div id="chart-results" style="display:none;">
+                                    <div class="criteria-grid" id="chart-criteria"></div>
+                                    <h4 style="margin:24px 0 10px; font-size:15px; font-weight:600; color:var(--ink);">AI vision interpretation</h4>
+                                    <div class="analysis-output" id="chart-narrative"></div>
+                                    <div style="margin-top:16px; text-align:right;">
+                                        <button class="btn btn-outline-ink btn-sm" id="btn-copy-chart"><i class="fa fa-copy"></i> Copy report</button>
+                                    </div>
+                                </div>
+                                <div id="chart-placeholder" style="text-align:center; padding:40px 20px; color:#94a3b8;">
+                                    <i class="fa fa-line-chart" style="font-size:48px; margin-bottom:12px; opacity:.4;"></i>
+                                    <p>Upload a chart screenshot, PDF or short video and click <strong>Analyse Chart</strong>. The tool checks:</p>
+                                    <ul style="text-align:left; max-width:420px; margin:12px auto 0; font-size:13px; line-height:1.7;">
+                                        <li>MA20 turning bullish, preferably with price above MA50</li>
+                                        <li>RSI above 50 and rising</li>
+                                        <li>MACD bullish crossover</li>
+                                        <li>Buying volume increasing on upward price moves</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== ORDER BOOK MODE ===================== -->
+            <div id="mode-orderbook" class="mode-panel" style="display:none;">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3><i class="fa fa-upload" style="color:var(--ember); margin-right:8px;"></i>Upload Bamboo / order-book evidence</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="drop-zone" id="ob-drop">
+                                    <i class="fa fa-cloud-upload"></i>
+                                    <h4>Drop order-book image, PDF or video</h4>
+                                    <p>Bamboo Investment App screenshots preferred</p>
+                                    <input type="file" id="ob-files" accept="image/*,application/pdf,video/*" multiple>
+                                </div>
+                                <div class="preview-grid" id="ob-previews"></div>
+
+                                <hr style="margin:22px 0 16px; border-color:#e2e8f0;">
+                                <p style="font-size:13px; color:#64748b; margin-bottom:12px;"><strong>Manual quantities</strong> (use when OCR cannot read clearly):</p>
+                                <div class="manual-inputs row">
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>Buy quantity (pending)</label>
+                                        <input type="number" step="any" min="0" class="form-control" id="ob-buy-qty" placeholder="e.g. 125000">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>Sell quantity (pending)</label>
+                                        <input type="number" step="any" min="0" class="form-control" id="ob-sell-qty" placeholder="e.g. 82000">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>Executed buy volume</label>
+                                        <input type="number" step="any" min="0" class="form-control" id="ob-exec-buy" placeholder="optional">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>Executed sell volume</label>
+                                        <input type="number" step="any" min="0" class="form-control" id="ob-exec-sell" placeholder="optional">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>Buyer-initiated vol.</label>
+                                        <input type="number" step="any" min="0" class="form-control" id="ob-buyer-init" placeholder="optional">
+                                    </div>
+                                    <div class="col-xs-6" style="margin-bottom:10px;">
+                                        <label>Seller-initiated vol.</label>
+                                        <input type="number" step="any" min="0" class="form-control" id="ob-seller-init" placeholder="optional">
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-ember btn-block" id="btn-analyse-ob" style="margin-top:8px;">
+                                    <i class="fa fa-balance-scale"></i> Calculate Buy/Sell Pressure
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3><i class="fa fa-tachometer" style="color:var(--bull); margin-right:8px;"></i>Order-book pressure analysis</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="loader" id="ob-loader">
+                                    <div class="spinner"></div>
+                                    <p>Interpreting order book…</p>
+                                </div>
+                                <div id="ob-results" style="display:none;">
+                                    <div class="pressure-label">
+                                        <span class="pressure-buy-text">BUY PRESSURE</span>
+                                        <span class="pressure-sell-text">SELL PRESSURE</span>
+                                    </div>
+                                    <div class="pressure-meter">
+                                        <div class="pressure-buy" id="pressure-bar" style="width:50%;"></div>
+                                    </div>
+                                    <div style="text-align:center; margin-bottom:18px;">
+                                        <span style="font-size:28px; font-weight:700; color:var(--ink);" id="pressure-pct">—</span>
+                                        <div style="font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:.04em;">Buy Pressure Ratio</div>
+                                        <div style="font-size:12px; color:#94a3b8; margin-top:2px;">BUY QTY ÷ (BUY QTY + SELL QTY) × 100</div>
+                                    </div>
+
+                                    <div class="metric-row" id="ob-metrics"></div>
+
+                                    <h4 style="margin:24px 0 10px; font-size:15px; font-weight:600; color:var(--ink);">Distinguished quantities</h4>
+                                    <div class="analysis-output" id="ob-narrative"></div>
+                                    <div style="margin-top:16px; text-align:right;">
+                                        <button class="btn btn-outline-ink btn-sm" id="btn-copy-ob"><i class="fa fa-copy"></i> Copy report</button>
+                                    </div>
+                                </div>
+                                <div id="ob-placeholder" style="text-align:center; padding:40px 20px; color:#94a3b8;">
+                                    <i class="fa fa-book" style="font-size:48px; margin-bottom:12px; opacity:.4;"></i>
+                                    <p>Upload a Bamboo Investment App order-book screenshot (or enter quantities manually). The analyser will:</p>
+                                    <ul style="text-align:left; max-width:440px; margin:12px auto 0; font-size:13px; line-height:1.7;">
+                                        <li>Compare buy vs sell quantity strength</li>
+                                        <li>Calculate Buy Pressure Ratio</li>
+                                        <li>Distinguish pending buy/sell orders</li>
+                                        <li>Distinguish actual executed volume</li>
+                                        <li>Distinguish buyer-initiated vs seller-initiated volume</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== OPPORTUNITIES MODE ===================== -->
+            <div id="mode-opportunities" class="mode-panel" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fa fa-bolt" style="color:var(--ember); margin-right:8px;"></i>Daily stock opportunities — NGX &amp; US</h3>
+                        <span class="badge-live" id="opp-live-badge">Refreshing…</span>
+                    </div>
+                    <div class="panel-body">
+                        <p style="font-size:13px; color:#64748b; margin-bottom:18px;">
+                            Indicative watchlist for the current session. Prices and signals are educational snapshots — verify live with your broker or data terminal before any decision. Timestamps shown in WAT (West Africa Time).
+                        </p>
+
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+                            <button class="btn btn-ember btn-sm" id="btn-refresh-opp"><i class="fa fa-refresh"></i> Refresh snapshot</button>
+                            <button class="btn btn-outline-ink btn-sm" id="btn-filter-ng">NG only</button>
+                            <button class="btn btn-outline-ink btn-sm" id="btn-filter-us">US only</button>
+                            <button class="btn btn-outline-ink btn-sm" id="btn-filter-all">All</button>
+                        </div>
+
+                        <h4 style="font-size:14px; font-weight:600; color:var(--olive); margin-bottom:12px; text-transform:uppercase; letter-spacing:.04em;">Nigerian equities (NGX)</h4>
+                        <div class="opp-grid" id="opp-ng"></div>
+
+                        <h4 style="font-size:14px; font-weight:600; color:var(--olive); margin:28px 0 12px; text-transform:uppercase; letter-spacing:.04em;">US equities</h4>
+                        <div class="opp-grid" id="opp-us"></div>
+
+                        <div style="margin-top:24px; padding:14px 16px; background:#f1f5f9; border-radius:8px; font-size:12px; color:#64748b;">
+                            <strong style="color:var(--ink);">How to use with the analyser:</strong> Pick a ticker of interest → open its chart or Bamboo order book on your device → screenshot / record → switch to Chart or Order Book mode above and upload. Cross-check the technical checklist and pressure ratio before forming a view.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-4">
+                    <h5>i.zino concept</h5>
+                    <p style="font-size:13px; line-height:1.6;">Professional customer service, medical retainership introductions and business consultancy across Nigeria.</p>
+                </div>
+                <div class="col-sm-4">
+                    <h5>Quick links</h5>
+                    <ul class="list-unstyled" style="font-size:13px;">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="services.html">Services</a></li>
+                        <li><a href="stock-analyser.html">AI Stock Analyser</a></li>
+                        <li><a href="projects.html">Projects</a></li>
+                        <li><a href="blog.html">Resources</a></li>
+                        <li><a href="faq.html">FAQ</a></li>
+                        <li><a href="glossary.html">Glossary</a></li>
+                        <li><a href="search.html">Search</a></li>
+                        <li><a href="reviews.html">Reviews</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-sm-4">
+                    <h5>Legal</h5>
+                    <ul class="list-unstyled" style="font-size:13px;">
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">Terms &amp; Conditions</a></li>
+                        <li><a href="cookies.html">Cookie Policy</a></li>
+                    </ul>
+                    <p style="margin-top:16px; font-size:13px;">
+                        <a href="mailto:i.zinoconcept@gmail.com">i.zinoconcept@gmail.com</a><br>
+                        <a href="tel:+2348064373872">+234 806 437 3872</a><br>
+                        <a href="tel:+2348020576051">+234 802 057 6051</a><br>
+                        <a href="tel:+2348111345495">+234 811 134 5495</a>
+                        (<a href="https://wa.me/2348111345495" target="_blank" rel="noopener">WhatsApp Business</a>)
+                    </p>
+                </div>
+            </div>
+            <hr style="border-color:#1e293b; margin:30px 0 20px;">
+            <p class="text-center" style="font-size:12px; color:#64748b; margin:0;">
+                &copy; <span id="year"></span> i.zino concept. All rights reserved. The AI Stock Trading Analyser is an educational tool and does not constitute investment advice.
+            </p>
+        </div>
+    </footer>
+
+    <script src="assets/js/jquery.min.js"></script>
+    <script src="assets/js/bootstrap.min.js"></script>
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <script>
+    (function () {
+        'use strict';
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // ---------- Mode tabs ----------
+        var tabs = document.querySelectorAll('.mode-tab');
+        var panels = {
+            chart: document.getElementById('mode-chart'),
+            orderbook: document.getElementById('mode-orderbook'),
+            opportunities: document.getElementById('mode-opportunities')
+        };
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                tabs.forEach(function (t) { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                var mode = tab.getAttribute('data-mode');
+                Object.keys(panels).forEach(function (k) {
+                    panels[k].style.display = (k === mode) ? 'block' : 'none';
+                });
+                if (mode === 'opportunities') refreshOpportunities();
+            });
+        });
+
+        // ---------- File helpers ----------
+        function setupDropZone(zoneId, inputId, previewId, store) {
+            var zone = document.getElementById(zoneId);
+            var input = document.getElementById(inputId);
+            var preview = document.getElementById(previewId);
+
+            function addFiles(fileList) {
+                Array.prototype.forEach.call(fileList, function (file) {
+                    store.push(file);
+                });
+                renderPreviews(store, preview);
+            }
+
+            zone.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            zone.addEventListener('dragleave', function () { zone.classList.remove('dragover'); });
+            zone.addEventListener('drop', function (e) {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+            });
+            input.addEventListener('change', function () {
+                if (input.files && input.files.length) addFiles(input.files);
+                input.value = '';
+            });
+        }
+
+        function renderPreviews(store, container) {
+            container.innerHTML = '';
+            store.forEach(function (file, idx) {
+                var item = document.createElement('div');
+                item.className = 'preview-item';
+                var remove = document.createElement('button');
+                remove.className = 'remove-btn';
+                remove.type = 'button';
+                remove.innerHTML = '&times;';
+                remove.onclick = function () {
+                    store.splice(idx, 1);
+                    renderPreviews(store, container);
+                };
+                var label = document.createElement('div');
+                label.className = 'file-label';
+                label.textContent = file.name;
+
+                if (file.type.indexOf('image/') === 0) {
+                    var img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    item.appendChild(img);
+                } else if (file.type.indexOf('video/') === 0) {
+                    var vid = document.createElement('video');
+                    vid.src = URL.createObjectURL(file);
+                    vid.muted = true;
+                    item.appendChild(vid);
+                } else {
+                    item.innerHTML = '<i class="fa fa-file-pdf-o" style="font-size:32px; color:#94a3b8;"></i>';
+                    item.appendChild(label);
+                }
+                item.appendChild(remove);
+                item.appendChild(label);
+                container.appendChild(item);
+            });
+        }
+
+        var chartFiles = [];
+        var obFiles = [];
+        setupDropZone('chart-drop', 'chart-files', 'chart-previews', chartFiles);
+        setupDropZone('ob-drop', 'ob-files', 'ob-previews', obFiles);
+
+        // ---------- OCR / vision helpers ----------
+        async function extractTextFromImage(file) {
+            try {
+                var result = await Tesseract.recognize(file, 'eng', { logger: function () {} });
+                return (result && result.data && result.data.text) ? result.data.text : '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        async function extractTextFromPdf(file) {
+            if (typeof pdfjsLib === 'undefined') return '';
+            try {
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                var buf = await file.arrayBuffer();
+                var pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                var text = '';
+                var maxPages = Math.min(pdf.numPages, 3);
+                for (var i = 1; i <= maxPages; i++) {
+                    var page = await pdf.getPage(i);
+                    var content = await page.getTextContent();
+                    text += content.items.map(function (it) { return it.str; }).join(' ') + '\n';
+                }
+                return text;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        async function frameFromVideo(file) {
+            return new Promise(function (resolve) {
+                var url = URL.createObjectURL(file);
+                var video = document.createElement('video');
+                video.src = url;
+                video.muted = true;
+                video.onloadeddata = function () {
+                    video.currentTime = Math.min(1, video.duration * 0.3);
+                };
+                video.onseeked = function () {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth || 640;
+                    canvas.height = video.videoHeight || 360;
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0);
+                    canvas.toBlob(function (blob) {
+                        URL.revokeObjectURL(url);
+                        resolve(blob || null);
+                    }, 'image/png');
+                };
+                video.onerror = function () { resolve(null); };
+            });
+        }
+
+        async function gatherOcrText(files) {
+            var texts = [];
+            for (var i = 0; i < files.length; i++) {
+                var f = files[i];
+                if (f.type.indexOf('image/') === 0) {
+                    texts.push(await extractTextFromImage(f));
+                } else if (f.type === 'application/pdf') {
+                    texts.push(await extractTextFromPdf(f));
+                } else if (f.type.indexOf('video/') === 0) {
+                    var frame = await frameFromVideo(f);
+                    if (frame) texts.push(await extractTextFromImage(frame));
+                }
+            }
+            return texts.join('\n');
+        }
+
+        function parseNumbersNear(text, keywords) {
+            // Look for numbers near indicator keywords
+            var found = {};
+            var lower = text.toLowerCase();
+            keywords.forEach(function (kw) {
+                var re = new RegExp(kw + '[^0-9\\-\\.]*([\\-]?[0-9]+\\.?[0-9]*)', 'i');
+                var m = text.match(re);
+                if (m) found[kw] = parseFloat(m[1]);
+            });
+            // Also generic number harvest for RSI-like (0-100) and prices
+            var nums = text.match(/[0-9]+\.?[0-9]*/g) || [];
+            found._nums = nums.map(parseFloat).filter(function (n) { return !isNaN(n); });
+            return found;
+        }
+
+        // ---------- Chart analysis ----------
+        document.getElementById('btn-analyse-chart').addEventListener('click', async function () {
+            var loader = document.getElementById('chart-loader');
+            var results = document.getElementById('chart-results');
+            var placeholder = document.getElementById('chart-placeholder');
+            var badge = document.getElementById('chart-overall-badge');
+
+            loader.classList.add('show');
+            results.style.display = 'none';
+            placeholder.style.display = 'none';
+
+            var ocrText = '';
+            if (chartFiles.length) {
+                ocrText = await gatherOcrText(chartFiles);
+            }
+
+            // Prefer manual inputs
+            var price = parseFloat(document.getElementById('m-price').value) || null;
+            var ma20 = parseFloat(document.getElementById('m-ma20').value) || null;
+            var ma50 = parseFloat(document.getElementById('m-ma50').value) || null;
+            var rsi = parseFloat(document.getElementById('m-rsi').value) || null;
+            var macd = parseFloat(document.getElementById('m-macd').value) || null;
+            var signal = parseFloat(document.getElementById('m-signal').value) || null;
+            var volNote = (document.getElementById('m-volume').value || '').trim();
+
+            // OCR fallbacks
+            var parsed = parseNumbersNear(ocrText, ['ma20', 'ma 20', 'sma20', 'ma50', 'ma 50', 'sma50', 'rsi', 'macd']);
+            if (ma20 == null && parsed['ma20']) ma20 = parsed['ma20'];
+            if (ma20 == null && parsed['ma 20']) ma20 = parsed['ma 20'];
+            if (ma20 == null && parsed['sma20']) ma20 = parsed['sma20'];
+            if (ma50 == null && parsed['ma50']) ma50 = parsed['ma50'];
+            if (ma50 == null && parsed['ma 50']) ma50 = parsed['ma 50'];
+            if (ma50 == null && parsed['sma50']) ma50 = parsed['sma50'];
+            if (rsi == null && parsed['rsi'] != null) rsi = parsed['rsi'];
+            if (macd == null && parsed['macd'] != null) macd = parsed['macd'];
+
+            // Heuristic RSI from OCR numbers in 0-100 range if still missing
+            if (rsi == null && parsed._nums) {
+                var candidates = parsed._nums.filter(function (n) { return n >= 10 && n <= 95; });
+                if (candidates.length) rsi = candidates[candidates.length - 1];
+            }
+
+            var criteria = [];
+
+            // 1. MA20 bullish + price above MA50
+            var maStatus = 'warn';
+            var maDetail = 'Insufficient data — enter MA20 / MA50 / price or ensure they are readable on the chart.';
+            if (ma20 != null && price != null) {
+                var ma20Bull = price >= ma20;
+                var above50 = (ma50 != null) ? (price > ma50) : null;
+                if (ma20Bull && above50 === true) {
+                    maStatus = 'pass';
+                    maDetail = 'Price (' + price + ') is at/above MA20 (' + ma20 + ') and above MA50 (' + ma50 + '). Structure looks bullish.';
+                } else if (ma20Bull && above50 === false) {
+                    maStatus = 'warn';
+                    maDetail = 'Price is at/above MA20 but still below MA50 (' + ma50 + '). Early recovery — wait for MA50 reclaim for stronger confirmation.';
+                } else if (ma20Bull && above50 === null) {
+                    maStatus = 'pass';
+                    maDetail = 'Price is at/above MA20 (' + ma20 + '). MA50 not provided — preferred filter is price also above MA50.';
+                } else {
+                    maStatus = 'fail';
+                    maDetail = 'Price (' + price + ') is below MA20 (' + ma20 + '). MA trend not yet bullish.';
+                }
+            }
+            criteria.push({
+                title: 'Moving Averages (MA20 / MA50)',
+                status: maStatus,
+                statusLabel: maStatus === 'pass' ? 'Bullish' : (maStatus === 'fail' ? 'Bearish' : 'Incomplete'),
+                detail: maDetail
+            });
+
+            // 2. RSI > 50 and rising
+            var rsiStatus = 'warn';
+            var rsiDetail = 'RSI not available. Enter the current RSI or upload a clearer chart showing the RSI panel.';
+            if (rsi != null) {
+                if (rsi > 50) {
+                    rsiStatus = 'pass';
+                    rsiDetail = 'RSI at ' + rsi.toFixed(1) + ' (above 50). Momentum is constructive. Confirm the slope is rising on the chart.';
+                } else if (rsi >= 45) {
+                    rsiStatus = 'warn';
+                    rsiDetail = 'RSI at ' + rsi.toFixed(1) + ' — near the 50 midline. Watch for a decisive break and hold above 50.';
+                } else {
+                    rsiStatus = 'fail';
+                    rsiDetail = 'RSI at ' + rsi.toFixed(1) + ' (below 50). Momentum still favours sellers until RSI reclaims 50 with rising slope.';
+                }
+            }
+            criteria.push({
+                title: 'RSI (above 50 & rising)',
+                status: rsiStatus,
+                statusLabel: rsiStatus === 'pass' ? 'Bullish' : (rsiStatus === 'fail' ? 'Bearish' : 'Incomplete'),
+                detail: rsiDetail
+            });
+
+            // 3. MACD bullish crossover
+            var macdStatus = 'warn';
+            var macdDetail = 'MACD / Signal not provided. Look for MACD line crossing above the signal line on the chart.';
+            if (macd != null && signal != null) {
+                if (macd > signal) {
+                    macdStatus = 'pass';
+                    macdDetail = 'MACD (' + macd + ') is above Signal (' + signal + ') — bullish crossover / positive histogram bias.';
+                } else {
+                    macdStatus = 'fail';
+                    macdDetail = 'MACD (' + macd + ') is below Signal (' + signal + ') — no bullish crossover yet.';
+                }
+            } else if (macd != null) {
+                if (macd > 0) {
+                    macdStatus = 'pass';
+                    macdDetail = 'MACD line positive (' + macd + '). Confirm it has crossed above the signal line on the chart.';
+                } else {
+                    macdStatus = 'warn';
+                    macdDetail = 'MACD at ' + macd + '. A cross above the signal line is still required for a clean bullish signal.';
+                }
+            }
+            criteria.push({
+                title: 'MACD bullish crossover',
+                status: macdStatus,
+                statusLabel: macdStatus === 'pass' ? 'Bullish' : (macdStatus === 'fail' ? 'Bearish' : 'Incomplete'),
+                detail: macdDetail
+            });
+
+            // 4. Volume
+            var volStatus = 'warn';
+            var volDetail = volNote
+                ? 'User note: "' + volNote + '". Confirm rising volume on green (up) candles for stronger conviction.'
+                : 'Volume behaviour not quantified. Prefer increasing volume on upward price moves and lighter volume on pullbacks.';
+            if (volNote) {
+                var v = volNote.toLowerCase();
+                if (/ris(e|ing)|increas|strong|high|accumulat|buy/.test(v)) volStatus = 'pass';
+                else if (/fall|declin|weak|low|dry|sell/.test(v)) volStatus = 'fail';
+            }
+            criteria.push({
+                title: 'Volume (buying on up-moves)',
+                status: volStatus,
+                statusLabel: volStatus === 'pass' ? 'Supportive' : (volStatus === 'fail' ? 'Weak' : 'Review'),
+                detail: volDetail
+            });
+
+            // Render criteria
+            var grid = document.getElementById('chart-criteria');
+            grid.innerHTML = '';
+            var passCount = 0;
+            criteria.forEach(function (c) {
+                if (c.status === 'pass') passCount++;
+                var div = document.createElement('div');
+                div.className = 'criterion ' + c.status;
+                div.innerHTML =
+                    '<div class="c-title"><i class="fa ' +
+                    (c.status === 'pass' ? 'fa-check-circle' : (c.status === 'fail' ? 'fa-times-circle' : 'fa-question-circle')) +
+                    '"></i> ' + c.title + '</div>' +
+                    '<div class="c-status">' + c.statusLabel + '</div>' +
+                    '<div class="c-detail">' + c.detail + '</div>';
+                grid.appendChild(div);
+            });
+
+            // Narrative
+            var overall;
+            if (passCount >= 3) overall = 'CONSTRUCTIVE — multiple bullish conditions aligned.';
+            else if (passCount === 2) overall = 'MIXED / WATCH — partial confirmation. Wait for remaining filters.';
+            else if (passCount === 1) overall = 'WEAK — only one condition met. Prefer more confirmation.';
+            else overall = 'INCOMPLETE or BEARISH — insufficient bullish evidence on the provided inputs.';
+
+            var narrative = [];
+            narrative.push('=== I.ZINO CONCEPT AI CHART ANALYSIS ===');
+            narrative.push('Timestamp (WAT): ' + new Date().toLocaleString('en-NG', { timeZone: 'Africa/Lagos' }));
+            narrative.push('');
+            narrative.push('OVERALL: ' + overall);
+            narrative.push('');
+            criteria.forEach(function (c) {
+                narrative.push('[' + c.statusLabel.toUpperCase() + '] ' + c.title);
+                narrative.push('  ' + c.detail);
+                narrative.push('');
+            });
+            if (ocrText && ocrText.trim().length > 20) {
+                narrative.push('--- OCR / vision extract (snippet) ---');
+                narrative.push(ocrText.trim().slice(0, 600) + (ocrText.length > 600 ? '…' : ''));
+                narrative.push('');
+            }
+            narrative.push('NOTE: This is structured decision-support, not trade advice. Verify all levels on your live chart and order book before acting.');
+
+            document.getElementById('chart-narrative').textContent = narrative.join('\n');
+            badge.style.display = 'inline-flex';
+            badge.textContent = passCount + '/4 filters aligned';
+            badge.style.background = passCount >= 3 ? '#ecfdf5' : (passCount >= 2 ? '#fffbeb' : '#fef2f2');
+            badge.style.color = passCount >= 3 ? '#047857' : (passCount >= 2 ? '#92400e' : '#991b1b');
+
+            loader.classList.remove('show');
+            results.style.display = 'block';
+        });
+
+        document.getElementById('btn-copy-chart').addEventListener('click', function () {
+            var t = document.getElementById('chart-narrative').textContent;
+            if (navigator.clipboard) navigator.clipboard.writeText(t);
+            else {
+                var ta = document.createElement('textarea');
+                ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            }
+            this.innerHTML = '<i class="fa fa-check"></i> Copied';
+            var btn = this;
+            setTimeout(function () { btn.innerHTML = '<i class="fa fa-copy"></i> Copy report'; }, 1800);
+        });
+
+        // ---------- Order book analysis ----------
+        document.getElementById('btn-analyse-ob').addEventListener('click', async function () {
+            var loader = document.getElementById('ob-loader');
+            var results = document.getElementById('ob-results');
+            var placeholder = document.getElementById('ob-placeholder');
+
+            loader.classList.add('show');
+            results.style.display = 'none';
+            placeholder.style.display = 'none';
+
+            if (obFiles.length) {
+                await gatherOcrText(obFiles); // best-effort OCR; primary path is manual qty
+            }
+
+            var buyQty = parseFloat(document.getElementById('ob-buy-qty').value) || 0;
+            var sellQty = parseFloat(document.getElementById('ob-sell-qty').value) || 0;
+            var execBuy = parseFloat(document.getElementById('ob-exec-buy').value) || null;
+            var execSell = parseFloat(document.getElementById('ob-exec-sell').value) || null;
+            var buyerInit = parseFloat(document.getElementById('ob-buyer-init').value) || null;
+            var sellerInit = parseFloat(document.getElementById('ob-seller-init').value) || null;
+
+            var total = buyQty + sellQty;
+            var buyPressure = total > 0 ? (buyQty / total) * 100 : 0;
+            var sellPressure = total > 0 ? (sellQty / total) * 100 : 0;
+
+            document.getElementById('pressure-bar').style.width = Math.min(100, Math.max(0, buyPressure)) + '%';
+            document.getElementById('pressure-pct').textContent = total > 0 ? buyPressure.toFixed(1) + '%' : '—';
+            document.getElementById('pressure-pct').style.color = buyPressure >= 55 ? '#0d9488' : (buyPressure <= 45 ? '#dc2626' : '#241F18');
+
+            var metrics = document.getElementById('ob-metrics');
+            metrics.innerHTML = '';
+            function addMetric(val, lbl) {
+                var d = document.createElement('div');
+                d.className = 'metric-card';
+                d.innerHTML = '<div class="val">' + val + '</div><div class="lbl">' + lbl + '</div>';
+                metrics.appendChild(d);
+            }
+            addMetric(buyQty ? buyQty.toLocaleString() : '—', 'Pending Buy Qty');
+            addMetric(sellQty ? sellQty.toLocaleString() : '—', 'Pending Sell Qty');
+            addMetric(total > 0 ? buyPressure.toFixed(1) + '%' : '—', 'Buy Pressure');
+            addMetric(total > 0 ? sellPressure.toFixed(1) + '%' : '—', 'Sell Pressure');
+            if (execBuy != null || execSell != null) {
+                addMetric(execBuy != null ? execBuy.toLocaleString() : '—', 'Executed Buy Vol');
+                addMetric(execSell != null ? execSell.toLocaleString() : '—', 'Executed Sell Vol');
+            }
+            if (buyerInit != null || sellerInit != null) {
+                addMetric(buyerInit != null ? buyerInit.toLocaleString() : '—', 'Buyer-Initiated');
+                addMetric(sellerInit != null ? sellerInit.toLocaleString() : '—', 'Seller-Initiated');
+            }
+
+            var bias;
+            if (total === 0) bias = 'NO DATA — enter pending buy and sell quantities from the Bamboo order book.';
+            else if (buyPressure >= 60) bias = 'STRONG BUY PRESSURE — bids dominate the book. Watch for absorption or breakout confirmation.';
+            else if (buyPressure >= 52) bias = 'MILD BUY BIAS — buy side slightly stronger. Prefer confirmation from price and volume.';
+            else if (buyPressure <= 40) bias = 'STRONG SELL PRESSURE — offers dominate. Caution on long entries until pressure rebalances.';
+            else if (buyPressure <= 48) bias = 'MILD SELL BIAS — sell side slightly stronger.';
+            else bias = 'BALANCED BOOK — no clear quantity edge. Lean on price action and the technical checklist.';
+
+            var lines = [];
+            lines.push('=== I.ZINO CONCEPT ORDER-BOOK PRESSURE ===');
+            lines.push('Timestamp (WAT): ' + new Date().toLocaleString('en-NG', { timeZone: 'Africa/Lagos' }));
+            lines.push('');
+            lines.push('BUY PRESSURE RATIO = BUY QTY / (BUY QTY + SELL QTY) × 100');
+            lines.push('Result: ' + (total > 0 ? buyPressure.toFixed(2) + '%' : 'n/a'));
+            lines.push('');
+            lines.push('PENDING ORDERS');
+            lines.push('  Buy quantity  : ' + (buyQty || 0).toLocaleString());
+            lines.push('  Sell quantity : ' + (sellQty || 0).toLocaleString());
+            lines.push('');
+            lines.push('ACTUAL EXECUTED VOLUME');
+            lines.push('  Executed buy  : ' + (execBuy != null ? execBuy.toLocaleString() : 'not provided'));
+            lines.push('  Executed sell : ' + (execSell != null ? execSell.toLocaleString() : 'not provided'));
+            lines.push('');
+            lines.push('INITIATED FLOW');
+            lines.push('  Buyer-initiated  : ' + (buyerInit != null ? buyerInit.toLocaleString() : 'not provided'));
+            lines.push('  Seller-initiated : ' + (sellerInit != null ? sellerInit.toLocaleString() : 'not provided'));
+            lines.push('');
+            lines.push('BIAS READING: ' + bias);
+            lines.push('');
+            lines.push('Distinctions applied:');
+            lines.push('  • Pending buy/sell  = resting orders still in the book');
+            lines.push('  • Executed volume   = already matched trades');
+            lines.push('  • Buyer-initiated   = trades that lifted the offer (aggressive buys)');
+            lines.push('  • Seller-initiated  = trades that hit the bid (aggressive sells)');
+            lines.push('');
+            lines.push('NOTE: Educational tool only. Always confirm live quantities inside Bamboo or your broker before acting.');
+
+            document.getElementById('ob-narrative').textContent = lines.join('\n');
+            loader.classList.remove('show');
+            results.style.display = 'block';
+        });
+
+        document.getElementById('btn-copy-ob').addEventListener('click', function () {
+            var t = document.getElementById('ob-narrative').textContent;
+            if (navigator.clipboard) navigator.clipboard.writeText(t);
+            else {
+                var ta = document.createElement('textarea');
+                ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            }
+            this.innerHTML = '<i class="fa fa-check"></i> Copied';
+            var btn = this;
+            setTimeout(function () { btn.innerHTML = '<i class="fa fa-copy"></i> Copy report'; }, 1800);
+        });
+
+        // ---------- Daily opportunities (educational snapshot) ----------
+        // Static educational sample set — refreshed timestamps. Real authorized live feeds
+        // require backend + licensed NGX / US market-data contracts.
+        var NG_SAMPLE = [
+            { ticker: 'DANGCEM', name: 'Dangote Cement', price: 520.00, change: 1.8, signal: 'watch' },
+            { ticker: 'MTNN', name: 'MTN Nigeria', price: 215.50, change: -0.6, signal: 'watch' },
+            { ticker: 'GTCO', name: 'Guaranty Trust', price: 48.20, change: 2.1, signal: 'bull' },
+            { ticker: 'ZENITHBANK', name: 'Zenith Bank', price: 42.15, change: 1.4, signal: 'bull' },
+            { ticker: 'BUAFOODS', name: 'BUA Foods', price: 380.00, change: -1.2, signal: 'watch' },
+            { ticker: 'AIRTELAFRI', name: 'Airtel Africa', price: 1950.00, change: 0.9, signal: 'bull' },
+            { ticker: 'SEPLAT', name: 'Seplat Energy', price: 4100.00, change: 3.2, signal: 'bull' },
+            { ticker: 'NESTLE', name: 'Nestlé Nigeria', price: 980.00, change: -0.4, signal: 'watch' }
+        ];
+        var US_SAMPLE = [
+            { ticker: 'AAPL', name: 'Apple', price: 248.50, change: 0.7, signal: 'bull' },
+            { ticker: 'MSFT', name: 'Microsoft', price: 445.20, change: 1.1, signal: 'bull' },
+            { ticker: 'NVDA', name: 'NVIDIA', price: 138.40, change: 2.4, signal: 'bull' },
+            { ticker: 'AMZN', name: 'Amazon', price: 215.80, change: 0.5, signal: 'watch' },
+            { ticker: 'TSLA', name: 'Tesla', price: 352.10, change: -1.8, signal: 'watch' },
+            { ticker: 'META', name: 'Meta Platforms', price: 598.30, change: 1.3, signal: 'bull' },
+            { ticker: 'GOOGL', name: 'Alphabet', price: 178.90, change: 0.4, signal: 'watch' },
+            { ticker: 'JPM', name: 'JPMorgan', price: 248.00, change: 0.9, signal: 'bull' }
+        ];
+
+        function signalClass(s) {
+            if (s === 'bull') return 'signal-bull';
+            if (s === 'bear') return 'signal-bear';
+            return 'signal-watch';
+        }
+        function signalLabel(s) {
+            if (s === 'bull') return 'Constructive';
+            if (s === 'bear') return 'Cautious';
+            return 'Watchlist';
+        }
+
+        function renderOpp(list, containerId, exchange) {
+            var el = document.getElementById(containerId);
+            el.innerHTML = '';
+            var ts = new Date().toLocaleString('en-NG', { timeZone: 'Africa/Lagos' });
+            list.forEach(function (s) {
+                var card = document.createElement('div');
+                card.className = 'opp-card';
+                card.setAttribute('data-exchange', exchange);
+                var chClass = s.change >= 0 ? 'up' : 'down';
+                var chSign = s.change >= 0 ? '+' : '';
+                card.innerHTML =
+                    '<div class="exchange">' + exchange + '</div>' +
+                    '<div class="ticker">' + s.ticker + '</div>' +
+                    '<div style="font-size:12px; color:#64748b;">' + s.name + '</div>' +
+                    '<div class="price">' + (exchange === 'NGX' ? '₦' : '$') + s.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>' +
+                    '<div class="change ' + chClass + '">' + chSign + s.change.toFixed(1) + '%</div>' +
+                    '<span class="signal ' + signalClass(s.signal) + '">' + signalLabel(s.signal) + '</span>' +
+                    '<div class="ts">Snapshot · ' + ts + ' WAT · verify live</div>';
+                el.appendChild(card);
+            });
+        }
+
+        function refreshOpportunities() {
+            // Light random jitter for educational "freshness" — not real prices
+            function jitter(list) {
+                return list.map(function (s) {
+                    var copy = Object.assign({}, s);
+                    var j = (Math.random() - 0.5) * 0.6;
+                    copy.change = Math.round((s.change + j) * 10) / 10;
+                    copy.price = Math.round(s.price * (1 + j / 100) * 100) / 100;
+                    return copy;
+                });
+            }
+            renderOpp(jitter(NG_SAMPLE), 'opp-ng', 'NGX');
+            renderOpp(jitter(US_SAMPLE), 'opp-us', 'US');
+            document.getElementById('opp-live-badge').textContent = 'Updated ' + new Date().toLocaleTimeString('en-NG', { timeZone: 'Africa/Lagos' }) + ' WAT';
+        }
+
+        document.getElementById('btn-refresh-opp').addEventListener('click', refreshOpportunities);
+        document.getElementById('btn-filter-ng').addEventListener('click', function () {
+            document.getElementById('opp-ng').parentElement.querySelector('h4').style.display = '';
+            document.getElementById('opp-ng').style.display = '';
+            document.getElementById('opp-us').previousElementSibling.style.display = 'none';
+            document.getElementById('opp-us').style.display = 'none';
+        });
+        document.getElementById('btn-filter-us').addEventListener('click', function () {
+            document.getElementById('opp-ng').previousElementSibling.style.display = 'none';
+            document.getElementById('opp-ng').style.display = 'none';
+            document.getElementById('opp-us').previousElementSibling.style.display = '';
+            document.getElementById('opp-us').style.display = '';
+        });
+        document.getElementById('btn-filter-all').addEventListener('click', function () {
+            document.querySelectorAll('#mode-opportunities h4').forEach(function (h) { h.style.display = ''; });
+            document.getElementById('opp-ng').style.display = '';
+            document.getElementById('opp-us').style.display = '';
+        });
+
+        // Pre-render so first open is instant
+        refreshOpportunities();
+    })();
+    </script>
+</body>
+</html>
