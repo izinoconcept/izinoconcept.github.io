@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: izino-stock-analyser-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: TWELVE_DATA_API_KEY
+        sync: false
+      - key: NGX_API_URL
+        sync: false
+      - key: NGX_API_TOKEN
+        sync: false
+      - key: NGX_CANDLES_URL
+        sync: false
+      - key: ANALYSER_ACCESS_TOKEN
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://izinoconcept.github.io
+      - key: NGX_WATCHLIST
+        value: MTNN,ZENITHBANK,GTCO,UCAP,FIRSTHOLDCO,DANGCEM,ACCESSCORP,UACN
+      - key: US_WATCHLIST
+        value: AAPL,MSFT,NVDA,AMZN,GOOGL,META,TSLA,AMD
+      - key: MAX_FILE_BYTES
+        value: "52428800"
